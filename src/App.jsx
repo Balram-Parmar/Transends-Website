@@ -1,4 +1,4 @@
-import logo from './assets/logo.png';
+import logo from './assets/logo.svg';
 import homeScreen from './assets/home-screen.png';
 import transferScreen from './assets/transfer-screen.png';
 import windowsIcon from './assets/windows.png';
