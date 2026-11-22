@@ -7,6 +7,10 @@ import appleIcon from './assets/apple.png';
 import { features, steps } from './Data/data.js'
 
 const REPO_URL = 'https://github.com/Balram-Parmar/transend.ts';
+const DOWNLOAD_WINDOWS =
+  'https://github.com/Balram-Parmar/transend.space/releases/download/v0.2.1/TranSends.0.2.0.exe';
+const DOWNLOAD_LINUX =
+  'https://github.com/Balram-Parmar/transend.space/releases/download/v0.2.1/TranSends-0.2.0.AppImage';
 
 function GitHubIcon() {
   return (
@@ -205,7 +209,7 @@ export default function App() {
               <img className="platform-icon" src={windowsIcon} alt="" />
               <h3>Windows</h3>
               <p>Installer and portable builds for x64, x86, and ARM.</p>
-              <a className="button button-primary" href="#">
+              <a className="button button-primary" href={DOWNLOAD_WINDOWS}>
                 Download for Windows
               </a>
             </article>
@@ -213,7 +217,7 @@ export default function App() {
               <img className="platform-icon" src={linuxIcon} alt="" />
               <h3>Linux</h3>
               <p>AppImage builds for x64, ARM64, and ARMv7.</p>
-              <a className="button button-primary" href="#">
+              <a className="button button-primary" href={DOWNLOAD_LINUX}>
                 Download for Linux
               </a>
             </article>
