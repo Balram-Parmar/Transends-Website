@@ -1,16 +1,61 @@
+import { useEffect, useState } from 'react';
 import logo from './assets/logo.svg';
 import homeScreen from './assets/home-screen.png';
 import transferScreen from './assets/transfer-screen.png';
 import windowsIcon from './assets/windows.png';
 import linuxIcon from './assets/linux.png';
 import appleIcon from './assets/apple.png';
-import { features, steps } from './Data/data.js'
+import { features, steps, REPO_URL, RELEASES_URL, RELEASES_API } from './Data/data.js'
 
-const REPO_URL = 'https://github.com/Balram-Parmar/transend.ts';
-const DOWNLOAD_WINDOWS =
-  'https://github.com/Balram-Parmar/transend.space/releases/download/v0.2.1/TranSends.0.2.0.exe';
-const DOWNLOAD_LINUX =
-  'https://github.com/Balram-Parmar/transend.space/releases/download/v0.2.1/TranSends-0.2.0.AppImage';
+const LATEST_RELEASES_PAGE = `${RELEASES_URL}/latest`;
+
+function useLatestDownloads() {
+  const [release, setRelease] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`GitHub API responded with ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (!active) return;
+
+        const assets = (data.assets || []).filter((asset) => asset.state === 'uploaded');
+        const findAsset = (predicate) => assets.find(predicate)?.browser_download_url;
+        const page = data.html_url || LATEST_RELEASES_PAGE;
+
+        setRelease({
+          tag: data.tag_name || null,
+          url: page,
+          // Prefer the Windows installer, then fall back to a portable .exe.
+          windows:
+            findAsset((asset) => /setup.*\.exe$/i.test(asset.name)) ||
+            findAsset((asset) => /\.exe$/i.test(asset.name)) ||
+            page,
+          // Prefer the portable AppImage, then Debian / RPM packages.
+          linux:
+            findAsset((asset) => /\.AppImage$/i.test(asset.name)) ||
+            findAsset((asset) => /\.(deb|rpm)$/i.test(asset.name)) ||
+            page,
+        });
+      })
+      .catch(() => {
+        // If GitHub is unreachable or rate-limited, the buttons keep pointing
+        // at the releases page, which always shows the newest release.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return release;
+}
 
 function GitHubIcon() {
   return (
@@ -85,6 +130,10 @@ function Icon({ name }) {
 
 
 export default function App() {
+  const release = useLatestDownloads();
+  const windowsDownload = release?.windows || LATEST_RELEASES_PAGE;
+  const linuxDownload = release?.linux || LATEST_RELEASES_PAGE;
+
   return (
     <>
       <header className="site-header">
@@ -203,21 +252,35 @@ export default function App() {
           <div className="section-head download-head">
             <h2>Download TranSends</h2>
             <p>Pick your platform. Installers for Windows and Linux are ready; macOS is on the way.</p>
+            <p className="release-note">
+              {release?.tag ? (
+                <>
+                  Latest release:{' '}
+                  <a href={release.url} target="_blank" rel="noreferrer">
+                    {release.tag}
+                  </a>
+                </>
+              ) : (
+                <a href={RELEASES_URL} target="_blank" rel="noreferrer">
+                  View all releases
+                </a>
+              )}
+            </p>
           </div>
           <div className="platform-grid">
             <article className="platform">
               <img className="platform-icon" src={windowsIcon} alt="" />
               <h3>Windows</h3>
-              <p>Installer and portable builds for x64, x86, and ARM.</p>
-              <a className="button button-primary" href={DOWNLOAD_WINDOWS}>
+              <p>Setup installer and portable executable for Windows.</p>
+              <a className="button button-primary" href={windowsDownload}>
                 Download for Windows
               </a>
             </article>
             <article className="platform">
               <img className="platform-icon" src={linuxIcon} alt="" />
               <h3>Linux</h3>
-              <p>AppImage builds for x64, ARM64, and ARMv7.</p>
-              <a className="button button-primary" href={DOWNLOAD_LINUX}>
+              <p>Portable AppImage for Linux, with .deb and .rpm packages available.</p>
+              <a className="button button-primary" href={linuxDownload}>
                 Download for Linux
               </a>
             </article>

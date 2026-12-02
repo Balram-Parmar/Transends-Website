@@ -483,6 +483,17 @@ button {
   margin-right: auto;
 }
 
+.download-head .release-note {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.release-note a {
+  color: var(--cyan-400);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .platform-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

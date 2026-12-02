@@ -50,3 +50,10 @@ export const steps = [
         text: 'Bytes stream over HTTPS in parallel ranges, written straight to disk with live progress.',
     },
 ];
+
+export const REPO_URL = 'https://github.com/Balram-Parmar/transend.ts';
+
+const RELEASES_REPO = 'Balram-Parmar/transend.space';
+export const RELEASES_URL = `https://github.com/${RELEASES_REPO}/releases`;
+export const RELEASES_API =
+    `https://api.github.com/repos/${RELEASES_REPO}/releases/latest`;
